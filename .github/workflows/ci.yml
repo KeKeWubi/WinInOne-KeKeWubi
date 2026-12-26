@@ -40,8 +40,11 @@ jobs:
       BOOST_ROOT: ${{ github.workspace }}\deps\boost_1_84_0
       SDKVER: 10.0.19041.0
     strategy:
+      fail-fast: false
       matrix:
-        variant: [msbuild, xmake]
+        # 只保留 msbuild：安装包只由这条线产出，xmake 线对定制版没有价值，
+        # 且曾因漏跑配置合成步骤导致 NSIS 打包失败
+        variant: [msbuild]
     steps:
       - name: Checkout last commit
         uses: actions/checkout@v5
@@ -127,7 +130,6 @@ jobs:
           .\build.bat data
 
       - name: Bundle KeKeWubi data
-        if: matrix.variant == 'msbuild'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
