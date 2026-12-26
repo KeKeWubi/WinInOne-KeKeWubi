@@ -1,117 +1,63 @@
-﻿【小狼毫】輸入法
-================
+可可五笔（Windows 版）
+=====================
 
-基於 中州韻輸入法引擎／Rime Input Method Engine 等開源技術
+基于 [中州韻輸入法引擎 / Rime](https://rime.im) 与 [小狼毫 / Weasel](https://github.com/rime/weasel)
+前端制作的 Windows 定制发行版，内置可可五笔方案，装完即用。
 
-式恕堂 版權所無
+本仓库：https://github.com/KeKeWubi/WinInOne-KeKeWubi
 
-[![Download](https://img.shields.io/github/v/release/rime/weasel)](https://github.com/rime/weasel/releases/latest)
-[![Build status](https://github.com/rime/weasel/actions/workflows/commit-ci.yml/badge.svg)](https://github.com/rime/weasel/actions/workflows/commit-ci.yml)
-[![GitHub Tag](https://img.shields.io/github/tag/rime/weasel.svg)](https://github.com/rime/weasel)
+适用系统：Windows 8.1 / 10 / 11（64 位已实机验证）
 
-授權條款：GPLv3
-
-項目主頁：https://rime.im
-
-您可能還需要 RIME 用於其他操作系統的發行版：
-
-  * ibus-rime、fcitx5-rime 或 fcitx-rime 用於 Linux
-  * 【鼠鬚管】用於 macOS （64位）
-
-安裝輸入法
-----------
-
-本品適用於 Windows 8.1 ~ Windows 11
-
-初次安裝時，安裝程序將顯示「安裝選項」對話框。
-
-若要將【小狼毫】註冊到繁體中文（臺灣）鍵盤佈局，請在「輸入語言」欄選擇「中文（臺灣）」，再點擊「安裝」按鈕。
-
-安裝完成後，仍可由開始菜單打開「安裝選項」更改輸入語言。
-
-使用輸入法
-----------
-
-選取輸入法指示器菜單裏的【中】字樣圖標，開始用小狼毫寫字。
-
-可通過快捷鍵 <kbd>Ctrl+`</kbd> 或 <kbd>F4</kbd> 呼出方案選單、切換輸入方式。
-
-定製輸入法
-----------
-
-通過 開始菜單 » 小狼毫輸入法 訪問設定工具及常用位置。
-
-用戶詞庫、配置文件位於 `%AppData%\Rime`，可通過菜單中的「用戶文件夾」打開。高水平玩家調教 Rime 輸入法常會用到。
-
-修改詞庫、配置文件後，須「重新部署」方可生效。
-
-定製 Rime 的方法，請參考 Wiki [《定製指南》](https://github.com/rime/home/wiki/CustomizationGuide)。如需定製 Weasel 獨有的樣式和行為，請參考本倉庫 [Wiki 頁面](https://github.com/rime/weasel/wiki)。
-
-致謝
+安装
 ----
 
-### 輸入方案設計：
+1. 运行 `WinInOne-KeKeWubi-*-installer.exe`。
+2. 一路点「下一步」；在「安装选项」里选择要注册到的输入语言（简体中文或繁体中文）。
+3. 安装程序在结束时自动完成部署，**无需**再手动点「重新部署」或做任何初始化。
 
-  * 【朙月拼音】系列及【八股文】詞典
-    - 部分數據來源於 CC-CEDICT、Android 拼音、新酷音、opencc 等開源項目
-    - 維護者：佛振、瑾昀
-  * 【注音／地球拼音】
-    - 維護者：佛振、瑾昀
-  * 【倉頡五代】
-    - 發明人：朱邦復先生
-    - 碼表源自 www.chinesecj.com
-    - 構詞碼表作者：惜緣
+安装完成后用 <kbd>Ctrl</kbd>+<kbd>Space</kbd> 或 <kbd>Win</kbd>+<kbd>Space</kbd> 切换到「可可五笔」即可打字。
 
-  【五笔】【粵拼】【上海／蘇州吳語】【中古漢語拼音】【國際音標】等衆多方案
-  不再以安裝包預裝形式提供。可由 <https://github.com/rime/plum> 下載安裝。
-
-### 程序設計：
-
-  * [佛振](https://github.com/lotem)
-  * [鄒旭](https://github.com/zouxu09)
-  * [Xiangyan Sun](https://github.com/wishstudio)
-  * [Prcuvu](https://github.com/Prcuvu)
-  * [nameoverflow](https://github.com/nameoverflow)
-  * [fxliang](https://github.com/fxliang)
-  * [Azuk 443](https://github.com/determ1ne)
-
-  查看更多 [代碼貢獻者](https://github.com/rime/weasel/graphs/contributors)
-
-### 美術：
-
-  * 圖標設計／[Patricivs](https://github.com/Patricivs)
-  * 配色方案／Aben、P1461、Patricivs、skoj、佛振、五磅兔
-
-### 本品引用了以下開源軟件：
-
-  * [Boost C++ Libraries](http://www.boost.org/) (Boost Software License)
-  * [curl](https://curl.haxx.se/) (MIT/X derivate license)
-  * [google-glog](https://github.com/google/glog) (BSD 3-Clause License)
-  * [Google Test](https://github.com/google/googletest) (BSD 3-Clause License)
-  * [LevelDB](https://github.com/google/leveldb) (BSD 3-Clause License)
-  * [librime](https://github.com/rime/librime) (BSD 3-Clause License)
-  * [marisa-trie](https://github.com/s-yata/marisa-trie) (BSD 2-Clause License, LGPL 2.1)
-  * [OpenCC / 開放中文轉換](https://github.com/BYVoid/OpenCC) (Apache License 2.0)
-  * [plum](https://github.com/rime/plum) (GNU Lesser General Public License v3.0)
-  * [WinSparkle](https://github.com/vslavik/winsparkle) (MIT License)
-  * [yaml-cpp](https://github.com/jbeder/yaml-cpp) (MIT License)
-  * [7-Zip](https://www.7-zip.org) (GNU LGPLv2.1+ with unRAR restriction)
-
-問題與反饋
-----------
-
-發現程序有 bug，請到 GitHub 反饋
-<https://github.com/rime/weasel/issues>
-
-歡迎提交 pull request
-<https://github.com/rime/weasel/pulls>
-
-Rime 輸入法（不限於 Windows 平臺）功能、使用方法與配置相關的問題，請反饋到
-<https://github.com/rime/home/issues>
-
-聯繫方式
+开箱即用
 --------
 
-技術交流，歡迎光臨 [Rime 代碼之家](https://github.com/rime/home)，或致信 Rime 開發者 <rimeime@gmail.com>
+安装包已内置下列内容，首次启动即可使用：
 
-謝謝！
+* 三套方案：**可可五笔 86**、**可可五笔 98**、**可可五笔 新世纪**；用 <kbd>Ctrl</kbd>+<kbd>`</kbd> 或 <kbd>F4</kbd> 切换。
+* 配套词库（常用字 / 生僻字 / 系统字词）、万能 Z 反查表、临时拼音方案。
+* 唯一上屏配置（整四码唯一时自动上屏）。
+
+方案与词库的实际内容来自 [KeKeWubi/Rime-KeKeWubi](https://github.com/KeKeWubi/Rime-KeKeWubi)，
+构建时按仓库根目录 `keke-data.lock` 里锁定的提交号拉取，因此发布包的配置是可复现的。
+
+自定义与更新配置
+----------------
+
+* 用户改动请写在自己的用户目录（右键托盘图标 →「用户文件夹」），升级安装不会覆盖。
+* 若要让新的上游配置进入安装包，把 `keke-data.lock` 里的提交号改成目标提交，重新构建即可。
+* 「检查新版本」菜单打开的是本仓库的发行页，不会自动下载安装；本定制版不接入上游小狼毫的更新通道，
+  以免被覆盖成官方版本。
+
+来源与许可
+----------
+
+本发行版是若干开源项目的组合，各部分授权分别如下：
+
+| 组成 | 来源 | 许可 |
+| --- | --- | --- |
+| Windows 前端程序（`WeaselServer.exe`、`WeaselTSF.dll`、`WeaselDeployer.exe`、`WeaselSetup.exe` 等） | [rime/weasel](https://github.com/rime/weasel) | GPLv3 |
+| 输入法引擎 `rime.dll` | [rime/librime](https://github.com/rime/librime) | BSD-3-Clause |
+| 五笔方案、词库、配置 | [KeKeWubi/Rime-KeKeWubi](https://github.com/KeKeWubi/Rime-KeKeWubi) | MIT，© 2026 苏轲 |
+| 图标与品牌 | 可可五笔 | 随本项目发布 |
+
+随安装包附带：
+
+* `LICENSE.txt` —— GPLv3 全文（前端程序部分）。
+* `LICENSE-KeKeWubi.txt` —— 可可五笔配置与词库的 MIT 许可声明。
+
+GPLv3 要求分发衍生程序时提供对应源代码：本仓库即为该定制版的完整源代码，
+构建方式见 `.github/workflows/ci.yml`。
+
+反馈
+----
+
+问题与建议请提到 https://github.com/KeKeWubi/WinInOne-KeKeWubi/issues 。

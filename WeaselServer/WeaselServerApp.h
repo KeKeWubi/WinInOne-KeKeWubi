@@ -37,19 +37,9 @@ class WeaselServerApp {
   }
 
   static bool check_update() {
-    // when checked manually, show testing versions too
-    std::string feed_url = GetCustomResource("ManualUpdateFeedURL", "APPCAST");
-    std::wstring channel{};
-    auto ret = RegGetStringValue(HKEY_CURRENT_USER, L"Software\\Rime\\Weasel",
-                                 L"UpdateChannel", channel);
-    if (!ret && channel == L"testing") {
-      feed_url = GetCustomResource("TestingManualUpdateFeedURL", "APPCAST");
-    }
-    if (!feed_url.empty()) {
-      win_sparkle_set_appcast_url(feed_url.c_str());
-    }
-    win_sparkle_check_update_with_ui();
-    return true;
+    // 定制版不接入上游 WinSparkle 更新通道：上游 appcast 指向 rime 官方，
+    // 一旦沿用会把可可五笔定制版覆盖成官方小狼毫。这里直接打开本仓库的发行页。
+    return open(L"https://github.com/KeKeWubi/WinInOne-KeKeWubi/releases");
   }
 
   static fs::path install_dir() {
