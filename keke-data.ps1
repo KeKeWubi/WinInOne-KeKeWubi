@@ -1,0 +1,90 @@
+<#
+  把小狼毫自带的数据（rime prelude：default / symbols / key_bindings / punctuation / essay）
+  与可可五笔配置合成到 output\data，供 makensis 打进安装包。
+
+  用法：
+    build.bat data          # 先由上游脚本拉好 prelude 与 opencc
+    .\keke-data.ps1         # 再叠加可可配置（默认按 keke-data.lock 里锁定的 commit）
+    .\keke-data.ps1 -Ref <sha|branch>   # 临时试另一个版本
+#>
+[CmdletBinding()]
+param(
+    [string]$Ref,
+    [string]$Repo = 'https://github.com/KeKeWubi/Rime-KeKeWubi.git'
+)
+
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $MyInvocation.MyCommand.Path
+Push-Location $root
+try {
+    if (-not (Test-Path 'output\data')) {
+        throw 'output\data 不存在：请先运行 build.bat data'
+    }
+
+    if (-not $Ref) {
+        $lock = Get-Content (Join-Path $root 'keke-data.lock') -Raw
+        $m = [regex]::Match($lock, 'commit\s*=\s*([0-9a-f]{7,40})')
+        if (-not $m.Success) { throw 'keke-data.lock 中未找到 commit=<sha>' }
+        $Ref = $m.Groups[1].Value
+    }
+
+    $tmp = Join-Path $root 'keke-src'
+    if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
+    git clone --quiet $Repo $tmp
+    if ($LASTEXITCODE -ne 0) { throw "克隆 $Repo 失败" }
+    git -C $tmp checkout --quiet $Ref
+    if ($LASTEXITCODE -ne 0) { throw "检出 $Ref 失败" }
+    $sha = (git -C $tmp rev-parse HEAD).Trim()
+    Write-Host "KeKeWubi 配置版本: $sha"
+
+    $data = Join-Path $root 'output\data'
+
+    # 1) 清掉上游随包的其它方案，避免安装后方案列表里混进拼音/注音
+    foreach ($pat in 'luna_pinyin*', 'terra_pinyin*', 'bopomofo*', 'cangjie*',
+                     'quick*', 'wubi*', 'stroke*', 'combo_pinyin*') {
+        Get-ChildItem $data -Filter $pat -ErrorAction SilentlyContinue |
+            Remove-Item -Recurse -Force
+    }
+
+    # 2) 铺可可配置：根目录 yaml + 三个子目录
+    Copy-Item (Join-Path $tmp '*.yaml') $data -Force
+    foreach ($dir in 'lua', 'keke_wubi_dict', 'img') {
+        $src = Join-Path $tmp $dir
+        if (Test-Path $src) {
+            Copy-Item $src $data -Recurse -Force
+        } else {
+            throw "可可仓库缺少 $dir 目录"
+        }
+    }
+
+    # 3) 松鼠（macOS）的补丁文件在这里没用，删掉免得进包
+    Remove-Item (Join-Path $data 'squirrel.custom.yaml') -ErrorAction SilentlyContinue
+
+    # 4) MIT 声明随包分发（Weasel 本身是 GPLv3，两份许可各归各）
+    Copy-Item (Join-Path $tmp 'LICENSE') (Join-Path $root 'output\LICENSE-KeKeWubi.txt') -Force
+
+    # 5) 自检：方案、词典、lua、图标都得在
+    $must = @(
+        'default.custom.yaml',
+        'weasel.custom.yaml',
+        'keke_wubi_86.schema.yaml',
+        'keke_wubi_98.schema.yaml',
+        'keke_wubi_nc.schema.yaml',
+        'keke_wubi_dict\keke_wubi_86_system.dict.yaml',
+        'lua\keke_wubi_charset_filter.lua',
+        'img\zh.ico',
+        'LICENSE-KeKeWubi.txt'
+    )
+    $missing = @()
+    foreach ($f in $must) {
+        $path = if ($f -eq 'LICENSE-KeKeWubi.txt') { Join-Path $root 'output\LICENSE-KeKeWubi.txt' } else { Join-Path $data $f }
+        if (-not (Test-Path $path)) { $missing += $f }
+    }
+    if ($missing.Count -gt 0) {
+        throw ("打包自检失败，缺少: " + ($missing -join ', '))
+    }
+    Write-Host '可可配置已合并到 output\data，自检通过'
+}
+finally {
+    Pop-Location
+}

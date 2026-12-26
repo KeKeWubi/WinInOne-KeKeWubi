@@ -25,7 +25,7 @@ Unicode true
 Name "小狼毫 ${WEASEL_VERSION}"
 
 ; The file to write
-OutFile "archives\weasel-${PRODUCT_VERSION}-installer.exe"
+OutFile "archives\WinInOne-KeKeWubi-${PRODUCT_VERSION}-installer.exe"
 
 VIProductVersion "${WEASEL_VERSION}.${WEASEL_BUILD}"
 VIAddVersionKey /LANG=2052 "ProductName" "小狼毫"
@@ -226,6 +226,7 @@ Section "Weasel"
 
 program_files:
   File "LICENSE.txt"
+  File "LICENSE-KeKeWubi.txt"
   File "README.txt"
   File "7-zip-license.txt"
   File "7z.dll"
@@ -286,6 +287,13 @@ program_files:
   File "data\*.yaml"
   File /nonfatal "data\*.txt"
   File /nonfatal "data\*.gram"
+  ; KeKeWubi 方案资源：lua 过滤器 / 分词词典 / 方案图标
+  SetOutPath $INSTDIR\data\lua
+  File /r "data\lua\*.*"
+  SetOutPath $INSTDIR\data\keke_wubi_dict
+  File /r "data\keke_wubi_dict\*.*"
+  SetOutPath $INSTDIR\data\img
+  File /r "data\img\*.*"
   ; opencc data files
   SetOutPath $INSTDIR\data\opencc
   File "data\opencc\*.json"
@@ -396,6 +404,9 @@ Section "Uninstall"
   ; Remove files and uninstaller
   SetOutPath $TEMP
   Delete  "$INSTDIR\data\opencc\*.*"
+  RMDir /r "$INSTDIR\data\lua"
+  RMDir /r "$INSTDIR\data\keke_wubi_dict"
+  RMDir /r "$INSTDIR\data\img"
   Delete  "$INSTDIR\data\*.*"
   Delete  "$INSTDIR\*.*"
   RMDir  "$INSTDIR\data\opencc"
