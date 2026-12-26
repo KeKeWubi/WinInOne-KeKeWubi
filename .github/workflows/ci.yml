@@ -139,6 +139,28 @@ jobs:
         if: matrix.variant == 'xmake'
         uses: xmake-io/github-action-setup-xmake@v1
 
+      # 正式版版本号由 tag 决定，例如 v1.0.0.1 → 1.0.0.1（前三段 + 第四段 build）
+      - name: Derive version from tag
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = '${{ github.ref_name }}' -replace '^[vV]', ''
+          $parts = $tag.Split('.')
+          if ($parts.Count -lt 3 -or $parts.Count -gt 4) {
+            throw "tag must look like v1.0.0 or v1.0.0.1, got: $tag"
+          }
+          foreach ($p in $parts) {
+            if ($p -notmatch '^\d+$') { throw "non-numeric version part in tag: $p" }
+            if ([int64]$p -gt 65535) { throw "version part exceeds 65535: $p" }
+          }
+          $build = if ($parts.Count -eq 4) { $parts[3] } else { '0' }
+          "VERSION_MAJOR=$($parts[0])" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "VERSION_MINOR=$($parts[1])" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "VERSION_PATCH=$($parts[2])" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "WEASEL_BUILD=$build" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "version = $($parts[0]).$($parts[1]).$($parts[2]).$build"
+
       - name: Build Weasel
         shell: pwsh
         id: build_weasel
