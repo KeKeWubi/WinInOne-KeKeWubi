@@ -1,0 +1,132 @@
+# 可可五笔 Windows 版默认配置（Rime 的 default 基础配置）
+#
+# 这份文件 = rime-prelude 的 default.yaml + 配置仓库里 default.custom.yaml 的补丁。
+# 为什么不直接用 default.custom.yaml：Rime 的 auto-patch 只会为 default.yaml 取一份
+# default.custom.yaml（用户目录优先），而 WeaselDeployer 首次部署会在用户目录建一个
+# 空的 default.custom.yaml，那个空文件会把安装包里的补丁整个盖掉，于是 schema_list、
+# 快捷键、界面全都不生效。所以补丁直接写进基础配置本体；用户自己写的补丁照旧覆盖在上面。
+
+config_version: '0.50'
+
+# 输入法切换列表（不用某个方案时把对应行删掉即可）
+schema_list:
+  - schema: keke_wubi_86
+  - schema: keke_wubi_98
+  - schema: keke_wubi_nc
+
+switcher:
+  caption: 【 可可五笔设置 】
+  hotkeys:
+    - Control+grave
+    - Control+Shift+grave
+    - F4
+    - Control+0
+    - Shift+Control+0
+  save_options:
+    - full_shape
+    - ascii_punct
+    - simplification
+    - extended_charset
+    - zh_hant
+    - zh_hans
+    - zh_hant_tw
+  fold_options: true
+  abbreviate_options: true
+  option_list_separator: '｜'
+
+menu:
+  # 每页候选数，可设 1~10；大于 10 会影响数字键选字
+  page_size: 6
+
+punctuator:
+  full_shape:
+    __include: punctuation:/full_shape
+  half_shape:
+    __include: punctuation:/half_shape
+
+key_binder:
+  bindings:
+    - when: always
+      accept: Control+period
+      toggle: ascii_punct
+    - when: has_menu
+      accept: semicolon
+      send: 2
+    - when: has_menu
+      accept: apostrophe
+      send: 3
+    - when: paging
+      accept: minus
+      send: Page_Up
+    - when: has_menu
+      accept: equal
+      send: Page_Down
+    # 人民币大写：先按「;」进入临时英文模式后直接打数字，空格上屏大写金额
+    - when: composing
+      accept: KP_0
+      send: 0
+    - when: composing
+      accept: KP_1
+      send: 1
+    - when: composing
+      accept: KP_2
+      send: 2
+    - when: composing
+      accept: KP_3
+      send: 3
+    - when: composing
+      accept: KP_4
+      send: 4
+    - when: composing
+      accept: KP_5
+      send: 5
+    - when: composing
+      accept: KP_6
+      send: 6
+    - when: composing
+      accept: KP_7
+      send: 7
+    - when: composing
+      accept: KP_8
+      send: 8
+    - when: composing
+      accept: KP_9
+      send: 9
+    - when: composing
+      accept: KP_Decimal
+      send: period
+    - when: has_menu
+      accept: KP_Enter
+      send: space
+
+selector:
+  __patch:
+    bindings:
+      __include: key_bindings:/rotate_candidate_with_tab
+    linear/bindings:
+      __include: key_bindings:/rotate_candidate_with_tab
+    vertical/bindings:
+      __include: key_bindings:/rotate_candidate_with_tab
+    vertical/linear/bindings:
+      __include: key_bindings:/rotate_candidate_with_tab
+
+recognizer:
+  patterns:
+    email: "^[-_.0-9A-Za-z]+@.*$"
+    uppercase: "[A-Z][-_+.'0-9A-Za-z]*$"
+    url: "^(?:www\\.|mailto:|file:|ftp[:./]|localhost)[a-zA-Z0-9_\\-./%&=?#~+@]*$"
+    phrase: "^'"
+    cmd: "^(help|conf|conv|date|time|week)$"
+
+ascii_composer:
+  good_old_caps_lock: true
+  inline_uppercase: false
+  inline_keypad: false
+  inline_ascii: true
+  switch_key:
+    Caps_Lock: commit_code
+    # 左右 Shift 交给 lua_processor@*keke_wubi_shift_modes 处理
+    Shift_L: noop
+    Shift_R: noop
+    Control_L: noop
+    Control_R: noop

@@ -18,7 +18,8 @@ Unicode true
 !define WEASEL_BUILD 0
 !endif
 
-!define WEASEL_ROOT $INSTDIR\WinInOne-${WEASEL_VERSION}
+; 安装目录永远固定为 WinInOne，新版本原地覆盖升级，不再带版本号
+!define WEASEL_ROOT $INSTDIR\WinInOne
 !define REG_UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Weasel"
 
 ; The name of the installer
@@ -213,6 +214,14 @@ Section "Weasel"
   ; Reset INSTDIR for the new version
   StrCpy $INSTDIR "${WEASEL_ROOT}"
 
+  ; 1.0.0.2 及更早版本装在 WinInOne-<版本号>，清掉旧目录避免残留两套
+  ClearErrors
+  FindFirst $1 $2 "$INSTDIR-*"
+  ${If} $2 != ""
+    RMDir /r "$INSTDIR-$2"
+  ${EndIf}
+  FindClose $1
+
   ; Do not launch the old server again after removing its dependencies.
   ${If} $0 != "Upgrade"
     IfFileExists "$INSTDIR\WeaselServer.exe" 0 +2
@@ -288,6 +297,9 @@ program_files:
   File "WeaselLanguageProfile.ps1"
   ; shared data files
   SetOutPath $INSTDIR\data
+  ; 旧版本随包发过这两份补丁，升级时删掉，配置已经并进 default.yaml / weasel.yaml
+  Delete "$INSTDIR\data\default.custom.yaml"
+  Delete "$INSTDIR\data\weasel.custom.yaml"
   File "data\*.yaml"
   File /nonfatal "data\*.txt"
   File /nonfatal "data\*.gram"

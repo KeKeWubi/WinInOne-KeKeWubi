@@ -18,8 +18,8 @@ global_ascii: false
 style:
   antialias_mode: default
   ascii_tip_follow_cursor: false
-  color_scheme: aqua
-  font_face: Microsoft YaHei
+  color_scheme: KeKeKnight
+  font_face: "Microsoft YaHei, 可可A, 可可B, SimSun-ExtB"
   label_font_face: Microsoft YaHei
   comment_font_face: Microsoft YaHei
   font_point: 14
@@ -62,6 +62,59 @@ style:
     baseline: 0 # percentage of font point, 0 to disable
 
 preset_color_schemes:
+  # 可可五笔自带配色（默认使用 KeKeKnight；颜色格式 ABGR 0xAABBGGRR）
+  KeKeKnight:
+    name: 可可五笔 - 默认
+    author: 苏轲 <iSuke@msn.com>
+    back_color: 0x000000
+    shadow_color: 0x000000
+    border_color: 0x160042FF
+    text_color: 0xFFFFFF
+    hilited_text_color: 0xFFFFFF
+    hilited_back_color: 0x000000
+    hilited_shadow_color: 0x00000000
+    hilited_mark_color: 0xFFC80D
+    hilited_candidate_label_color: 0x80ff80
+    hilited_candidate_text_color: 0x80FF80
+    hilited_comment_text_color: 0x5C1FFF
+    hilited_candidate_back_color: 0x000000
+    hilited_candidate_border_color: 0x00000000
+    hilited_candidate_shadow_color: 0x00000000
+    label_color: 0x00FFFF
+    candidate_text_color: 0x00FFFF
+    comment_text_color: 0x7947FF
+    candidate_back_color: 0x000000
+    candidate_border_color: 0x00000000
+    candidate_shadow_color: 0x00000000
+    prevpage_color: 0x80ff80
+    nextpage_color: 0x80ff80
+
+  KeKeMetro:
+    name: 可可五笔 - Win8 Metro
+    author: 苏轲 <iSuke@msn.com>
+    back_color: 0xFFFFFF
+    shadow_color: 0x00000000
+    border_color: 0x770FCDFF
+    text_color: 0x1169FD
+    hilited_text_color: 0x116AFD
+    hilited_back_color: 0x00000000
+    hilited_shadow_color: 0x00000000
+    hilited_mark_color: 0x0261FD
+    hilited_candidate_label_color: 0x116AFD
+    hilited_candidate_text_color: 0x116AFD
+    hilited_comment_text_color: 0x116AFD
+    hilited_candidate_back_color: 0x00000000
+    hilited_candidate_border_color: 0x00000000
+    hilited_candidate_shadow_color: 0x00000000
+    label_color: 0xFF9109
+    candidate_text_color: 0xFF9109
+    comment_text_color: 0xFF9109
+    candidate_back_color: 0xFFFFFF
+    candidate_border_color: 0x00000000
+    candidate_shadow_color: 0x00000000
+    prevpage_color: 0xFF9109
+    nextpage_color: 0xFF9109
+
   aqua:
     name: 碧水／Aqua
     author: 佛振 <chen.sst@gmail.com>

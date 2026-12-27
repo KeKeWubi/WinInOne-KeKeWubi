@@ -59,16 +59,28 @@ try {
         }
     }
 
-    # 3) 松鼠（macOS）的补丁文件在这里没用，删掉免得进包
-    Remove-Item (Join-Path $data 'squirrel.custom.yaml') -ErrorAction SilentlyContinue
+    # 3) 用合并好的基础配置盖掉上游的两份 yaml
+    #    原因：Rime 的 auto-patch 只会取一份 *.custom.yaml（用户目录优先），
+    #    WeaselDeployer 首次部署会在用户目录建空的 default.custom.yaml /
+    #    weasel.custom.yaml，那个空文件会把共享目录的补丁整个盖掉，结果就是
+    #    schema_list、快捷键、候选窗配色全都不生效。所以补丁直接写进基础配置。
+    foreach ($name in 'default', 'weasel') {
+        $target = Join-Path $data "$name.yaml"
+        if (-not (Test-Path $target)) { throw "缺少基础配置 $name.yaml" }
+    }
+    Copy-Item (Join-Path $PSScriptRoot 'keke-config\default.yaml') $data -Force
+    # custom 补丁不再随包发出，补丁内容已经在上面两份基础配置里
+    foreach ($name in 'default', 'weasel', 'squirrel') {
+        Remove-Item (Join-Path $data "$name.custom.yaml") -ErrorAction SilentlyContinue
+    }
 
     # 4) MIT 声明随包分发（Weasel 本身是 GPLv3，两份许可各归各）
     Copy-Item (Join-Path $tmp 'LICENSE') (Join-Path $root 'output\LICENSE-KeKeWubi.txt') -Force
 
     # 5) 自检：方案、词典、lua、图标都得在
     $must = @(
-        'default.custom.yaml',
-        'weasel.custom.yaml',
+        'default.yaml',
+        'weasel.yaml',
         'keke_wubi_86.schema.yaml',
         'keke_wubi_98.schema.yaml',
         'keke_wubi_nc.schema.yaml',
@@ -94,6 +106,20 @@ try {
         throw ("打包后仍有非可可方案: " + ($stray -join ', '))
     }
     Write-Host ("方案清单: " + ($schemas -join ', '))
+
+    # 补丁必须已经合进基础配置，否则装完界面和方案列表都会是默认值
+    $weaselBase = Get-Content (Join-Path $data 'weasel.yaml') -Raw
+    if ($weaselBase -notmatch 'KeKeKnight') {
+        throw 'weasel.yaml 里没有配色补丁（合并失败）'
+    }
+    $defaultBase = Get-Content (Join-Path $data 'default.yaml') -Raw
+    if ($defaultBase -notmatch 'keke_wubi_86') {
+        throw 'default.yaml 里没有 schema_list（合并失败）'
+    }
+    if (Test-Path (Join-Path $data 'default.custom.yaml')) {
+        throw '包里不该再有 default.custom.yaml'
+    }
+    Write-Host '基础配置已就位（配色 + schema_list 写在 yaml 本体里）'
     Write-Host '可可配置已合并到 output\data，自检通过'
 }
 finally {
