@@ -17,6 +17,9 @@
 
 安装完成后用 <kbd>Ctrl</kbd>+<kbd>Space</kbd> 或 <kbd>Win</kbd>+<kbd>Space</kbd> 切换到「可可五笔」即可打字。
 
+安装目录固定为 `C:\Program Files\KeKeWuBi`，程序与 `data` 全部平铺在里面；以后升级直接覆盖这个目录，
+不会出现带版本号的多套安装。
+
 开箱即用
 --------
 
@@ -25,6 +28,12 @@
 * 三套方案：**可可五笔 86**、**可可五笔 98**、**可可五笔 新世纪**；用 <kbd>Ctrl</kbd>+<kbd>`</kbd> 或 <kbd>F4</kbd> 切换。
 * 配套词库（常用字 / 生僻字 / 系统字词）、万能 Z 反查表、临时拼音方案。
 * 唯一上屏配置（整四码唯一时自动上屏）。
+* 配置更新脚本 `tools\keke_wubi_update_Windows.bat`：安装时同时放到用户配置目录
+  `%APPDATA%\Rime\tools`，双击即可从 [Rime-KeKeWubi](https://github.com/KeKeWubi/Rime-KeKeWubi)
+  的发行包拉取最新方案与词库。
+
+部署出错时的日志在 `%TEMP%\KeKeWuBi\kekewubi.*.INFO`。卸载不会删除用户配置目录
+`%APPDATA%\Rime`，重装后自己改过的配置与词库仍然可用。
 
 方案与词库的实际内容来自 [KeKeWubi/Rime-KeKeWubi](https://github.com/KeKeWubi/Rime-KeKeWubi)，
 构建时按仓库根目录 `keke-data.lock` 里锁定的提交号拉取，因此发布包的配置是可复现的。

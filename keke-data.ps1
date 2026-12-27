@@ -48,9 +48,9 @@ try {
     # custom 补丁一律先清空，可可自己的在下一步从配置仓库铺回来
     Get-ChildItem $data -Filter '*.custom.yaml' -File | Remove-Item -Force
 
-    # 2) 铺可可配置：根目录 yaml + 三个子目录
+    # 2) 铺可可配置：根目录 yaml + 四个子目录
     Copy-Item (Join-Path $tmp '*.yaml') $data -Force
-    foreach ($dir in 'lua', 'keke_wubi_dict', 'img') {
+    foreach ($dir in 'lua', 'keke_wubi_dict', 'img', 'tools') {
         $src = Join-Path $tmp $dir
         if (Test-Path $src) {
             Copy-Item $src $data -Recurse -Force
@@ -87,6 +87,7 @@ try {
         'keke_wubi_dict\keke_wubi_86_system.dict.yaml',
         'lua\keke_wubi_charset_filter.lua',
         'img\zh.ico',
+        'tools\keke_wubi_update_Windows.bat',
         'LICENSE-KeKeWubi.txt'
     )
     $missing = @()

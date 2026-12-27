@@ -19,7 +19,8 @@ Unicode true
 !endif
 
 ; 安装目录永远固定为 WinInOne，新版本原地覆盖升级，不再带版本号
-!define WEASEL_ROOT $INSTDIR\WinInOne
+; 安装目录固定为 Program Files\KeKeWuBi，程序与 data 全部平铺在里面
+!define WEASEL_ROOT $INSTDIR
 !define REG_UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Weasel"
 
 ; The name of the installer
@@ -123,27 +124,25 @@ toquit:
     Quit
   ${EndIf}
 
-  ReadRegStr $R0 HKLM "Software\Rime\Weasel" "InstallDir"
-  StrCmp $R0 "" 0 skip
-  ; The default installation directory
+  ; 安装目录固定为 Program Files\KeKeWuBi，升级时也照旧覆盖这一处，
+  ; 所以不再沿用注册表里的旧路径
   ; install x64 build for NativeARM64_WINDOWS11 and NativeAMD64_WINDOWS11
   ${If} ${AtLeastWin11} ; Windows 11 and above
     ${If} ${IsNativeARM64}
-      StrCpy $INSTDIR "$PROGRAMFILES64\keke"
+      StrCpy $INSTDIR "$PROGRAMFILES64\KeKeWuBi"
     ${ElseIf} ${IsNativeAMD64}
-      StrCpy $INSTDIR "$PROGRAMFILES64\keke"
+      StrCpy $INSTDIR "$PROGRAMFILES64\KeKeWuBi"
     ${Else}
-      StrCpy $INSTDIR "$PROGRAMFILES\keke"
+      StrCpy $INSTDIR "$PROGRAMFILES\KeKeWuBi"
     ${Endif}
   ; install x64 build for NativeAMD64_BELLOW_WINDOWS11
   ${Else} ; Windows 10 or bellow
     ${If} ${IsNativeAMD64}
-      StrCpy $INSTDIR "$PROGRAMFILES64\keke"
+      StrCpy $INSTDIR "$PROGRAMFILES64\KeKeWuBi"
     ${Else}
-      StrCpy $INSTDIR "$PROGRAMFILES\keke"
+      StrCpy $INSTDIR "$PROGRAMFILES\KeKeWuBi"
     ${Endif}
   ${Endif}
-skip:
   ReadRegStr $R0 HKLM \
   "Software\Microsoft\Windows\CurrentVersion\Uninstall\Weasel" \
   "UninstallString"
@@ -214,13 +213,13 @@ Section "Weasel"
   ; Reset INSTDIR for the new version
   StrCpy $INSTDIR "${WEASEL_ROOT}"
 
-  ; 1.0.0.2 及更早版本装在 WinInOne-<版本号>，清掉旧目录避免残留两套
-  ClearErrors
-  FindFirst $1 $2 "$INSTDIR-*"
-  ${If} $2 != ""
-    RMDir /r "$INSTDIR-$2"
+  ; 1.0.0.3 及更早版本装在 Program Files\keke\WinInOne(-<版本号>)，
+  ; 装完把旧壳整套收走，避免残留两套程序与数据
+  ${If} $INSTDIR != "$PROGRAMFILES64\keke"
+  ${AndIf} $INSTDIR != "$PROGRAMFILES\keke"
+    RMDir /r "$PROGRAMFILES64\keke"
+    RMDir /r "$PROGRAMFILES\keke"
   ${EndIf}
-  FindClose $1
 
   ; Do not launch the old server again after removing its dependencies.
   ${If} $0 != "Upgrade"
@@ -310,6 +309,13 @@ program_files:
   File /r "data\keke_wubi_dict\*.*"
   SetOutPath $INSTDIR\data\img
   File /r "data\img\*.*"
+  ; 可可的维护脚本（配置更新等）
+  SetOutPath $INSTDIR\data\tools
+  File /r "data\tools\*.*"
+  ; 同一份脚本放到用户配置目录，双击即可更新配置
+  CreateDirectory "$APPDATA\Rime\tools"
+  SetOutPath "$APPDATA\Rime\tools"
+  File /r "data\tools\*.*"
   ; opencc data files
   SetOutPath $INSTDIR\data\opencc
   File "data\opencc\*.json"
@@ -416,6 +422,7 @@ Section "Uninstall"
   RMDir /r "$INSTDIR\data\lua"
   RMDir /r "$INSTDIR\data\keke_wubi_dict"
   RMDir /r "$INSTDIR\data\img"
+  RMDir /r "$INSTDIR\data\tools"
   Delete  "$INSTDIR\data\*.*"
   Delete  "$INSTDIR\*.*"
   RMDir  "$INSTDIR\data\opencc"
