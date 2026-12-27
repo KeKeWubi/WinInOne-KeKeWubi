@@ -30,9 +30,13 @@ try {
 
     $tmp = Join-Path $root 'keke-src'
     if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
-    git clone --quiet $Repo $tmp
+    # 必须强制按原始字节检出：Windows 上 git 默认 core.autocrlf=true，会把 *.dict.yaml
+    # 当文本转成 CRLF。词库字节一变，lua/keke_fuzzy_z_*.idx 头部那串「三本词库全字节
+    # 哈希」的签名立刻失配，运行时整份索引被弃用 —— 结果就是 ` 引导的生僻字首码不出
+    # （只剩三码起的普通补全），万能 Z 退化成全表扫描（按一个键几百毫秒）。
+    git -c core.autocrlf=false clone --quiet $Repo $tmp
     if ($LASTEXITCODE -ne 0) { throw "克隆 $Repo 失败" }
-    git -C $tmp checkout --quiet $Ref
+    git -C $tmp -c core.autocrlf=false checkout --quiet -f $Ref
     if ($LASTEXITCODE -ne 0) { throw "检出 $Ref 失败" }
     $sha = (git -C $tmp rev-parse HEAD).Trim()
     Write-Host "KeKeWubi 配置版本: $sha"
@@ -137,6 +141,86 @@ try {
         throw '包里不该再有 default.custom.yaml'
     }
     Write-Host '基础配置已就位（配色 + schema_list 写在 yaml 本体里）'
+
+    # 6) 字节级自检：词库不许出现 CR，三个 idx 的签名必须与词库字节算出来的一致。
+    #    这两条一旦不成立，装上就是「` 引导的生僻字首码不出 + 输入明显变慢」，
+    #    而部署本身不会报错，所以必须在打包阶段卡住。
+    if (-not ('KkezCheck' -as [type])) {
+        Add-Type -TypeDefinition @'
+public static class KkezCheck {
+    const ulong MASK = 0xFFFFFFFFUL;
+    static ulong Step(ulong h, ulong w) { return ((h * 131UL + w) & MASK); }
+
+    public static ulong HashFile(ulong h, string path) {
+        byte[] b = System.IO.File.ReadAllBytes(path);
+        h = Step(h, (ulong)b.Length);
+        int n = b.Length / 4;
+        for (int i = 0; i < n; i++) {
+            int o = i * 4;
+            uint w = (uint)(b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24));
+            h = Step(h, (ulong)w);
+        }
+        int rest = b.Length - n * 4;
+        if (rest > 0) {
+            byte[] tail = new byte[4];
+            System.Array.Copy(b, n * 4, tail, 0, rest);
+            uint w2 = (uint)(tail[0] | (tail[1] << 8) | (tail[2] << 16) | (tail[3] << 24));
+            h = Step(h, (ulong)w2);
+        }
+        return h;
+    }
+
+    public static bool HasCR(string path) {
+        byte[] b = System.IO.File.ReadAllBytes(path);
+        for (int i = 0; i < b.Length; i++) { if (b[i] == 13) return true; }
+        return false;
+    }
+
+    public static string VerifyIdx(string idxPath, string dictDir, string ver) {
+        if (!System.IO.File.Exists(idxPath)) return "索引文件不存在";
+        byte[] head = new byte[24];
+        using (System.IO.FileStream fs = System.IO.File.OpenRead(idxPath)) {
+            if (fs.Read(head, 0, 24) != 24) return "索引文件太短";
+        }
+        if (head[0] != 75 || head[1] != 75 || head[2] != 69 || head[3] != 90) return "索引文件头不是 KKEZ";
+        uint n = (uint)(head[8] | (head[9] << 8) | (head[10] << 16) | (head[11] << 24));
+        uint sig = (uint)(head[12] | (head[13] << 8) | (head[14] << 16) | (head[15] << 24));
+        string[] tiers = new string[] { "common", "system", "rare" };
+        ulong calc = 0;
+        for (int i = 0; i < tiers.Length; i++) {
+            string p = System.IO.Path.Combine(dictDir, "keke_wubi_" + ver + "_" + tiers[i] + ".dict.yaml");
+            if (!System.IO.File.Exists(p)) return "缺词库 keke_wubi_" + ver + "_" + tiers[i];
+            calc = HashFile(calc, p);
+        }
+        uint got = (uint)(calc ^ n);
+        if (got != sig) return "签名失配：词库字节与索引不是同一份（多半是换行被转成了 CRLF）";
+        return "OK " + n.ToString();
+    }
+}
+'@
+    }
+    $dictDir = Join-Path $data 'keke_wubi_dict'
+    $bad = @()
+    foreach ($v in @('86', '98', 'nc')) {
+        foreach ($t in @('common', 'system', 'rare')) {
+            $p = Join-Path $dictDir ("keke_wubi_{0}_{1}.dict.yaml" -f $v, $t)
+            if (-not (Test-Path $p)) { throw ("缺词库: " + $p) }
+            if ([KkezCheck]::HasCR($p)) {
+                $bad += ("keke_wubi_{0}_{1}.dict.yaml 含 CR（被转成了 CRLF）" -f $v, $t)
+            }
+        }
+        $idxPath = Join-Path $data ("lua\keke_fuzzy_z_{0}.idx" -f $v)
+        $r = [KkezCheck]::VerifyIdx($idxPath, $dictDir, $v)
+        if ($r.StartsWith('OK')) {
+            Write-Host ("keke_fuzzy_z_{0}.idx 与词库字节一致（{1} 条）" -f $v, ($r -split ' ')[1])
+        } else {
+            $bad += (("keke_fuzzy_z_{0}.idx: " -f $v) + $r)
+        }
+    }
+    if ($bad.Count -gt 0) {
+        throw ("字节级自检失败（这样装上去会「生僻字首码不出 + 输入变慢」）：`n  " + ($bad -join "`n  "))
+    }
+
     Write-Host '可可配置已合并到 output\data，自检通过'
 }
 finally {
