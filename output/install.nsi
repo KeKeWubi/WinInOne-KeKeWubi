@@ -18,7 +18,7 @@ Unicode true
 !define WEASEL_BUILD 0
 !endif
 
-!define WEASEL_ROOT $INSTDIR\weasel-${WEASEL_VERSION}
+!define WEASEL_ROOT $INSTDIR\WinInOne-${WEASEL_VERSION}
 !define REG_UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Weasel"
 
 ; The name of the installer
@@ -32,8 +32,9 @@ VIAddVersionKey /LANG=2052 "ProductName" "可可五笔"
 VIAddVersionKey /LANG=2052 "Comments" "Powered by RIME | 中州韻輸入法引擎"
 VIAddVersionKey /LANG=2052 "CompanyName" "苏轲"
 VIAddVersionKey /LANG=2052 "LegalCopyright" "Copyleft RIME Developers"
-VIAddVersionKey /LANG=2052 "FileDescription" "可可五笔輸入法"
-VIAddVersionKey /LANG=2052 "FileVersion" "${WEASEL_VERSION}"
+VIAddVersionKey /LANG=2052 "FileDescription" "可可五笔输入法（Windows）"
+VIAddVersionKey /LANG=2052 "FileVersion" "${PRODUCT_VERSION}"
+VIAddVersionKey /LANG=2052 "ProductVersion" "${PRODUCT_VERSION}"
 
 !define MUI_ICON ..\resource\weasel.ico
 SetCompressor /SOLID lzma
@@ -127,18 +128,18 @@ toquit:
   ; install x64 build for NativeARM64_WINDOWS11 and NativeAMD64_WINDOWS11
   ${If} ${AtLeastWin11} ; Windows 11 and above
     ${If} ${IsNativeARM64}
-      StrCpy $INSTDIR "$PROGRAMFILES64\Rime"
+      StrCpy $INSTDIR "$PROGRAMFILES64\keke"
     ${ElseIf} ${IsNativeAMD64}
-      StrCpy $INSTDIR "$PROGRAMFILES64\Rime"
+      StrCpy $INSTDIR "$PROGRAMFILES64\keke"
     ${Else}
-      StrCpy $INSTDIR "$PROGRAMFILES\Rime"
+      StrCpy $INSTDIR "$PROGRAMFILES\keke"
     ${Endif}
   ; install x64 build for NativeAMD64_BELLOW_WINDOWS11
   ${Else} ; Windows 10 or bellow
     ${If} ${IsNativeAMD64}
-      StrCpy $INSTDIR "$PROGRAMFILES64\Rime"
+      StrCpy $INSTDIR "$PROGRAMFILES64\keke"
     ${Else}
-      StrCpy $INSTDIR "$PROGRAMFILES\Rime"
+      StrCpy $INSTDIR "$PROGRAMFILES\keke"
     ${Endif}
   ${Endif}
 skip:
@@ -182,6 +183,9 @@ call_uninstaller:
   RMDir   "$R1\data\opencc"
   RMDir   "$R1\data"
   RMDir   "$R1"
+  ; 老版本装在 Program Files\Rime 下，目录空了就把壳也收走
+  RMDir   "$PROGRAMFILES64\Rime"
+  RMDir   "$PROGRAMFILES\Rime"
   SetShellVarContext all
   Delete  "$SMPROGRAMS\$(DISPLAYNAME)\*.*"
   RMDir  "$SMPROGRAMS\$(DISPLAYNAME)"
@@ -405,6 +409,8 @@ Section "Uninstall"
   RMDir  "$INSTDIR\data\opencc"
   RMDir  "$INSTDIR\data"
   RMDir  "$INSTDIR"
+  RMDir  "$PROGRAMFILES64\keke"
+  RMDir  "$PROGRAMFILES\keke"
   SetShellVarContext all
   Delete  "$SMPROGRAMS\$(DISPLAYNAME)\*.*"
   RMDir  "$SMPROGRAMS\$(DISPLAYNAME)"

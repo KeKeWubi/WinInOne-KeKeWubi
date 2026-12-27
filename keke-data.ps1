@@ -39,12 +39,14 @@ try {
 
     $data = Join-Path $root 'output\data'
 
-    # 1) 清掉上游随包的其它方案，避免安装后方案列表里混进拼音/注音
-    foreach ($pat in 'luna_pinyin*', 'terra_pinyin*', 'bopomofo*', 'cangjie*',
-                     'quick*', 'wubi*', 'stroke*', 'combo_pinyin*') {
-        Get-ChildItem $data -Filter $pat -ErrorAction SilentlyContinue |
-            Remove-Item -Recurse -Force
-    }
+    # 1) 清掉上游随包的其它方案与词典：白名单保留可可自己的，别按名字逐个猜
+    #    （上游随包方案名会随版本变，出现过「動態能力注音」「全拼」这类漏网的）
+    Get-ChildItem $data -Filter '*.schema.yaml' -File |
+        Where-Object { $_.Name -notlike 'keke_wubi_*' } | Remove-Item -Force
+    Get-ChildItem $data -Filter '*.dict.yaml' -File |
+        Where-Object { $_.Name -notlike 'keke_wubi_*' } | Remove-Item -Force
+    # custom 补丁一律先清空，可可自己的在下一步从配置仓库铺回来
+    Get-ChildItem $data -Filter '*.custom.yaml' -File | Remove-Item -Force
 
     # 2) 铺可可配置：根目录 yaml + 三个子目录
     Copy-Item (Join-Path $tmp '*.yaml') $data -Force
@@ -83,6 +85,15 @@ try {
     if ($missing.Count -gt 0) {
         throw ("打包自检失败，缺少: " + ($missing -join ', '))
     }
+
+    # 方案清单必须只剩可可自己的，混进别的说明白名单没生效
+    $schemas = @(Get-ChildItem $data -Filter '*.schema.yaml' -File |
+                 Select-Object -ExpandProperty Name)
+    $stray = @($schemas | Where-Object { $_ -notlike 'keke_wubi_*' })
+    if ($stray.Count -gt 0) {
+        throw ("打包后仍有非可可方案: " + ($stray -join ', '))
+    }
+    Write-Host ("方案清单: " + ($schemas -join ', '))
     Write-Host '可可配置已合并到 output\data，自检通过'
 }
 finally {
