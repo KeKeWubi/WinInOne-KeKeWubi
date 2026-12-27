@@ -48,9 +48,9 @@ try {
     # custom 补丁一律先清空，可可自己的在下一步从配置仓库铺回来
     Get-ChildItem $data -Filter '*.custom.yaml' -File | Remove-Item -Force
 
-    # 2) 铺可可配置：根目录 yaml + 四个子目录
+    # 2) 铺可可配置：根目录 yaml + 三个子目录 + 更新脚本
     Copy-Item (Join-Path $tmp '*.yaml') $data -Force
-    foreach ($dir in 'lua', 'keke_wubi_dict', 'img', 'tools') {
+    foreach ($dir in 'lua', 'keke_wubi_dict', 'img') {
         $src = Join-Path $tmp $dir
         if (Test-Path $src) {
             Copy-Item $src $data -Recurse -Force
@@ -58,6 +58,14 @@ try {
             throw "可可仓库缺少 $dir 目录"
         }
     }
+    # tools 只随包发配置更新脚本；仓库里其余构建/维护脚本对安装用户没用
+    $tools = Join-Path $data 'tools'
+    New-Item -ItemType Directory -Force -Path $tools | Out-Null
+    $updater = Join-Path $tmp 'tools\keke_wubi_update_Windows.bat'
+    if (-not (Test-Path $updater)) {
+        throw '可可仓库缺少 tools\keke_wubi_update_Windows.bat'
+    }
+    Copy-Item $updater $tools -Force
 
     # 3) 用合并好的基础配置盖掉上游的两份 yaml
     #    原因：Rime 的 auto-patch 只会取一份 *.custom.yaml（用户目录优先），
@@ -107,6 +115,14 @@ try {
         throw ("打包后仍有非可可方案: " + ($stray -join ', '))
     }
     Write-Host ("方案清单: " + ($schemas -join ', '))
+
+    # tools 里只留配置更新脚本，别的构建脚本不进安装包
+    $toolFiles = @(Get-ChildItem (Join-Path $data 'tools') -File |
+                   Select-Object -ExpandProperty Name)
+    if ($toolFiles.Count -ne 1 -or
+        $toolFiles[0] -ne 'keke_wubi_update_Windows.bat') {
+        throw ("data\tools 只应该有 keke_wubi_update_Windows.bat，实际: " + ($toolFiles -join ', '))
+    }
 
     # 补丁必须已经合进基础配置，否则装完界面和方案列表都会是默认值
     $weaselBase = Get-Content (Join-Path $data 'weasel.yaml') -Raw
