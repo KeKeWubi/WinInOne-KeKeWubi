@@ -62,7 +62,7 @@ try {
             throw "可可仓库缺少 $dir 目录"
         }
     }
-    # tools 只随包发配置更新脚本；仓库里其余构建/维护脚本对安装用户没用
+    # tools 只随包发用户会双击的脚本：配置更新 + 部署自检
     $tools = Join-Path $data 'tools'
     New-Item -ItemType Directory -Force -Path $tools | Out-Null
     $updater = Join-Path $tmp 'tools\keke_wubi_update_Windows.bat'
@@ -70,6 +70,28 @@ try {
         throw '可可仓库缺少 tools\keke_wubi_update_Windows.bat'
     }
     Copy-Item $updater $tools -Force
+
+    # 自检脚本：.bat 原样照搬（它自带 py/python/python3 探测，且 cd 到 data 后跑 tools\check_build.py）
+    # .py 不能原样搬：安装版的 build\ 在 %APPDATA%\Rime，lua\ 与词库在安装目录 data，
+    # 而原脚本假设两者都在同一个 ROOT 下。配置仓库的脚本面向所有 Rime 用户，不能改它，
+    # 所以这里读原文件、只替换 BUILD 那一行为双根解析，再落进 data\tools。
+    $checkBat = Join-Path $tmp 'tools\check_build.bat'
+    if (-not (Test-Path $checkBat)) { throw '可可仓库缺少 tools\check_build.bat' }
+    Copy-Item $checkBat $tools -Force
+
+    $checkPySrc = Join-Path $tmp 'tools\check_build.py'
+    if (-not (Test-Path $checkPySrc)) { throw '可可仓库缺少 tools\check_build.py' }
+    $marker = 'BUILD = os.path.join(ROOT, "build")'
+    $block = Get-Content (Join-Path $PSScriptRoot 'keke-tools\check_build_dualroot_block.py') -Raw
+    $py = Get-Content $checkPySrc -Raw
+    if (-not $py.Contains($marker)) {
+        throw ("tools\check_build.py 里找不到 BUILD 那一行（$marker），上游改过结构，双根注入要重新适配")
+    }
+    $py = $py.Replace($marker, $block.TrimEnd([char[]]"`r`n"))
+    if ($py -notmatch '双根支持结束') {
+        throw '双根代码注入失败（生成结果里没有结束标记）'
+    }
+    Set-Content -Path (Join-Path $tools 'check_build.py') -Value $py -Encoding utf8 -NoNewline
 
     # 3) 用合并好的基础配置盖掉上游的两份 yaml
     #    原因：Rime 的 auto-patch 只会取一份 *.custom.yaml（用户目录优先），
@@ -98,8 +120,11 @@ try {
         'keke_wubi_nc.schema.yaml',
         'keke_wubi_dict\keke_wubi_86_system.dict.yaml',
         'lua\keke_wubi_charset_filter.lua',
+        'lua\keke_fuzzy_z_86.idx',
         'img\zh.ico',
         'tools\keke_wubi_update_Windows.bat',
+        'tools\check_build.bat',
+        'tools\check_build.py',
         'LICENSE-KeKeWubi.txt'
     )
     $missing = @()
@@ -120,12 +145,12 @@ try {
     }
     Write-Host ("方案清单: " + ($schemas -join ', '))
 
-    # tools 里只留配置更新脚本，别的构建脚本不进安装包
+    # tools 里只留用户会双击的脚本：配置更新 + 部署自检，别的构建脚本不进安装包
+    $wantTools = @('check_build.bat', 'check_build.py', 'keke_wubi_update_Windows.bat')
     $toolFiles = @(Get-ChildItem (Join-Path $data 'tools') -File |
-                   Select-Object -ExpandProperty Name)
-    if ($toolFiles.Count -ne 1 -or
-        $toolFiles[0] -ne 'keke_wubi_update_Windows.bat') {
-        throw ("data\tools 只应该有 keke_wubi_update_Windows.bat，实际: " + ($toolFiles -join ', '))
+                   Select-Object -ExpandProperty Name | Sort-Object)
+    if (($toolFiles -join ',') -ne ($wantTools -join ',')) {
+        throw ("data\tools 只应该有 " + ($wantTools -join ', ') + "，实际: " + ($toolFiles -join ', '))
     }
 
     # 补丁必须已经合进基础配置，否则装完界面和方案列表都会是默认值

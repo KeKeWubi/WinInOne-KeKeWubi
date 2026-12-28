@@ -1,6 +1,6 @@
 # 可可五笔配置的锁定版本。改这里 = 换随包配置版本。
 # commit 取 https://github.com/KeKeWubi/Rime-KeKeWubi 的提交号，
 # 构建时 keke-data.ps1 会检出该提交，保证同一个 tag 装出来的包永远一致。
-commit = 6124477478c71ca882c300b11024ccad5bc6bb53
-date   = 2026-12-27
-note   = 首次接入：86 / 98 / 新世纪三版方案 + lua 过滤器 + keke_wubi_dict
+commit = 170a36bc041d66b1fa3a1b5ac8ef874649e6929d
+date   = 2026-12-28
+note   = 新增 .gitattributes（*.dict.yaml / *.yaml 禁换行转换，*.idx 二进制）；方案与词库内容同 6124477
