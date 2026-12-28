@@ -152,6 +152,7 @@ try {
     if (($toolFiles -join ',') -ne ($wantTools -join ',')) {
         throw ("data\tools 只应该有 " + ($wantTools -join ', ') + "，实际: " + ($toolFiles -join ', '))
     }
+    Write-Host ("data\tools: " + ($toolFiles -join ', '))
 
     # 补丁必须已经合进基础配置，否则装完界面和方案列表都会是默认值
     $weaselBase = Get-Content (Join-Path $data 'weasel.yaml') -Raw

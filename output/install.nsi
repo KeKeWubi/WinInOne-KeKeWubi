@@ -309,13 +309,17 @@ program_files:
   File /r "data\keke_wubi_dict\*.*"
   SetOutPath $INSTDIR\data\img
   File /r "data\img\*.*"
-  ; 可可的维护脚本（配置更新等）
+  ; 可可的维护脚本（配置更新 + 部署自检），都放安装目录
   SetOutPath $INSTDIR\data\tools
   File /r "data\tools\*.*"
-  ; 同一份脚本放到用户配置目录，双击即可更新配置
+  ; 用户配置目录只放配置更新脚本：update 是面向所有 Rime 移植版用户的通用玩法，
+  ; 自检脚本属于安装版自己的东西，留在安装目录，不往 %APPDATA%\Rime 里塞
   CreateDirectory "$APPDATA\Rime\tools"
+  ; 0.18.0.17 曾把自检脚本也复制到这里，升级时清掉旧副本
+  Delete "$APPDATA\Rime\tools\check_build.bat"
+  Delete "$APPDATA\Rime\tools\check_build.py"
   SetOutPath "$APPDATA\Rime\tools"
-  File /r "data\tools\*.*"
+  File "data\tools\keke_wubi_update_Windows.bat"
   ; opencc data files
   SetOutPath $INSTDIR\data\opencc
   File "data\opencc\*.json"
