@@ -14,6 +14,12 @@ SwitcherSettingsDialog::SwitcherSettingsDialog(RimeSwitcherSettings* settings)
 
 SwitcherSettingsDialog::~SwitcherSettingsDialog() {}
 
+// 只认可可自己的方案。用户目录里若残留了上游方案（注音 / 倉頡五代 / 地球拼音 …，
+// 由 plum 的 rime-install 装进来的），一律不在这里列出来。
+static bool keke_schema_id(const char* id) {
+  return id && !strncmp(id, "keke_", 5);
+}
+
 void SwitcherSettingsDialog::Populate() {
   if (!settings_)
     return;
@@ -29,7 +35,8 @@ void SwitcherSettingsDialog::Populate() {
     for (size_t j = 0; j < available.size; ++j) {
       RimeSchemaListItem& item(available.list[j]);
       RimeSchemaInfo* info = (RimeSchemaInfo*)item.reserved;
-      if (!strcmp(item.schema_id, schema_id) &&
+      if (keke_schema_id(item.schema_id) &&
+          !strcmp(item.schema_id, schema_id) &&
           recruited.find(info) == recruited.end()) {
         recruited.insert(info);
         std::wstring itemwstr = u8tow(item.name);
@@ -44,6 +51,8 @@ void SwitcherSettingsDialog::Populate() {
   for (size_t i = 0; i < available.size; ++i) {
     RimeSchemaListItem& item(available.list[i]);
     RimeSchemaInfo* info = (RimeSchemaInfo*)item.reserved;
+    if (!keke_schema_id(item.schema_id))
+      continue;
     if (recruited.find(info) == recruited.end()) {
       recruited.insert(info);
       std::wstring itemwstr = u8tow(item.name);

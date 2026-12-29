@@ -320,6 +320,47 @@ program_files:
   Delete "$APPDATA\Rime\tools\check_build.py"
   SetOutPath "$APPDATA\Rime\tools"
   File "data\tools\keke_wubi_update_Windows.bat"
+  ; 用户配置目录里不该留任何上游方案。plum 的 rime-install（也就是「设置 - 获取
+  ; 更多输入方案」那个入口）会把 朙月拼音 / 注音 / 倉頡五代 / 地球拼音 / 動態能力注音
+  ; 等整包装进 %APPDATA%\Rime，之后「方案选单设定」和 Ctrl+` 选单就会列出一堆
+  ; 用不上的方案。装可可时统一清掉，只保留 keke_ 开头的方案与词典。
+  ; 用户目录可能被 RimeUserDir 改到别处，先按注册表取真实路径
+  StrCpy $R4 "$APPDATA\Rime"
+  ReadRegStr $R5 HKCU "Software\Rime\Weasel" "RimeUserDir"
+  StrCmp $R5 "" keke_purge_dir_ready 0
+  StrCpy $R4 $R5
+  keke_purge_dir_ready:
+  StrCpy $R2 "keke_"
+  FindFirst $0 $1 "$R4\*.schema.yaml"
+  keke_purge_schema:
+    StrCmp $1 "" keke_purge_schema_done
+    StrCpy $R3 $1 5
+    StrCmp $R3 $R2 keke_purge_schema_next
+      DetailPrint "清除用户目录里的上游方案: $1"
+      Delete "$R4\$1"
+    keke_purge_schema_next:
+    FindNext $0 $1
+    Goto keke_purge_schema
+  keke_purge_schema_done:
+  FindClose $0
+
+  FindFirst $0 $1 "$R4\*.dict.yaml"
+  keke_purge_dict:
+    StrCmp $1 "" keke_purge_dict_done
+    StrCpy $R3 $1 5
+    StrCmp $R3 $R2 keke_purge_dict_next
+      Delete "$R4\$1"
+    keke_purge_dict_next:
+    FindNext $0 $1
+    Goto keke_purge_dict
+  keke_purge_dict_done:
+  FindClose $0
+
+  ; 上游方案附带的散件，以及 plum 往 schema_list 里塞方案用的补丁文件
+  Delete "$R4\essay.txt"
+  Delete "$R4\pinyin.yaml"
+  Delete "$R4\zhuyin.yaml"
+  Delete "$R4\default.custom.yaml"
   ; opencc data files
   SetOutPath $INSTDIR\data\opencc
   File "data\opencc\*.json"
