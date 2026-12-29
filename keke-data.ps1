@@ -61,13 +61,22 @@ try {
         Remove-Item (Join-Path $data $f) -Force -ErrorAction SilentlyContinue
     }
 
-    # 2) 铺可可配置：根目录 yaml + 三个子目录 + 更新脚本
-    Copy-Item (Join-Path $tmp '*.yaml') $data -Force
+    # 2) 铺可可配置：整树照搬（黑名单式）。仓库以后新增任何文件或目录都会自动进包，
+    #    不再需要在这里逐个列目录名。
+    #    只排除不进安装包的：授权文件、说明文档、git 元数据与 CI 目录、作者侧脚本目录
+    #    （tools 在下面单独挑用户会双击的那几个）
+    $skipTop = @('.git', '.gitattributes', '.gitignore', '.github',
+                 'LICENSE', 'README.md', 'tools')
+    Get-ChildItem $tmp -Force | Where-Object { $skipTop -notcontains $_.Name } |
+        ForEach-Object {
+            if ($_.PSIsContainer) {
+                Copy-Item $_.FullName $data -Recurse -Force
+            } else {
+                Copy-Item $_.FullName $data -Force
+            }
+        }
     foreach ($dir in 'lua', 'keke_wubi_dict', 'img') {
-        $src = Join-Path $tmp $dir
-        if (Test-Path $src) {
-            Copy-Item $src $data -Recurse -Force
-        } else {
+        if (-not (Test-Path (Join-Path $data $dir))) {
             throw "可可仓库缺少 $dir 目录"
         }
     }
@@ -154,15 +163,16 @@ try {
     }
     Write-Host ("方案清单: " + ($schemas -join ', '))
 
-    # 上面那三份无用文件必须真的没了，否则说明清理没生效
+    # 上面那几份无用文件必须真的没了，否则说明清理没生效
     $junk = @()
-    foreach ($f in 'essay.txt', 'pinyin.yaml', 'zhuyin.yaml') {
+    foreach ($f in 'essay.txt', 'pinyin.yaml', 'zhuyin.yaml',
+                   'README.md', 'LICENSE', '.gitattributes') {
         if (Test-Path (Join-Path $data $f)) { $junk += $f }
     }
     if ($junk.Count -gt 0) {
         throw ("data 里仍有对可可无用的文件: " + ($junk -join ', '))
     }
-    Write-Host '已清掉 essay.txt / pinyin.yaml / zhuyin.yaml'
+    Write-Host '已清掉 essay.txt / pinyin.yaml / zhuyin.yaml；README/LICENSE/.gitattributes 未随包'
 
     # tools 里只留用户会双击的脚本：配置更新 + 部署自检，别的构建脚本不进安装包
     $wantTools = @('check_build.bat', 'check_build.py', 'keke_wubi_update_Windows.bat')

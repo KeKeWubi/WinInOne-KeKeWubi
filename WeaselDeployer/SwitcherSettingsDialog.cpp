@@ -96,7 +96,10 @@ LRESULT SwitcherSettingsDialog::OnInitDialog(UINT, WPARAM, LPARAM, BOOL&) {
   hotkeys_.EnableWindow(FALSE);
 
   get_schemata_.Attach(GetDlgItem(IDC_GET_SCHEMATA));
-  get_schemata_.EnableWindow(TRUE);
+  // 可可五笔只随包带自己的方案，不给「获取更多输入方案」留入口：那个按钮会调
+  // rime-install.bat 把上游一整批方案（注音 / 倉頡五代 / 地球拼音 / 動態能力注音 …）
+  // 装进用户目录，装完之后本对话框和 Ctrl+` 选单都会多出一堆用不上的方案。
+  get_schemata_.ShowWindow(SW_HIDE);
 
   Populate();
   InitCtrlRects();
