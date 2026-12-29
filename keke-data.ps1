@@ -51,6 +51,15 @@ try {
         Where-Object { $_.Name -notlike 'keke_wubi_*' } | Remove-Item -Force
     # custom 补丁一律先清空，可可自己的在下一步从配置仓库铺回来
     Get-ChildItem $data -Filter '*.custom.yaml' -File | Remove-Item -Force
+    # 上游 prelude 里对可可没有任何引用的三份：
+    #   pinyin.yaml、zhuyin.yaml —— 分别只被 luna_pinyin、bopomofo 方案 __include，
+    #     那两个方案上面已经删掉，这两份就成了死文件；
+    #   essay.txt（5.9 MB）—— 只在词典写 use_preset_vocabulary: true 时才被
+    #     dict_compiler 读进词库，可可九本词典全是 false。
+    # 删掉它们 data 才干净，安装包也小一截。
+    foreach ($f in 'essay.txt', 'pinyin.yaml', 'zhuyin.yaml') {
+        Remove-Item (Join-Path $data $f) -Force -ErrorAction SilentlyContinue
+    }
 
     # 2) 铺可可配置：根目录 yaml + 三个子目录 + 更新脚本
     Copy-Item (Join-Path $tmp '*.yaml') $data -Force
@@ -144,6 +153,16 @@ try {
         throw ("打包后仍有非可可方案: " + ($stray -join ', '))
     }
     Write-Host ("方案清单: " + ($schemas -join ', '))
+
+    # 上面那三份无用文件必须真的没了，否则说明清理没生效
+    $junk = @()
+    foreach ($f in 'essay.txt', 'pinyin.yaml', 'zhuyin.yaml') {
+        if (Test-Path (Join-Path $data $f)) { $junk += $f }
+    }
+    if ($junk.Count -gt 0) {
+        throw ("data 里仍有对可可无用的文件: " + ($junk -join ', '))
+    }
+    Write-Host '已清掉 essay.txt / pinyin.yaml / zhuyin.yaml'
 
     # tools 里只留用户会双击的脚本：配置更新 + 部署自检，别的构建脚本不进安装包
     $wantTools = @('check_build.bat', 'check_build.py', 'keke_wubi_update_Windows.bat')
