@@ -266,6 +266,18 @@ public static class KkezCheck {
         throw ("字节级自检失败（这样装上去会「生僻字首码不出 + 输入变慢」）：`n  " + ($bad -join "`n  "))
     }
 
+    # 7) 打出 data 的体积构成，方便发现「该死删的没删掉」这类体积异常
+    $total = (Get-ChildItem $data -Recurse -File | Measure-Object Length -Sum).Sum
+    Write-Host ("data 合计: {0:N0} 字节" -f $total)
+    Get-ChildItem $data | ForEach-Object {
+        if ($_.PSIsContainer) {
+            $s = (Get-ChildItem $_.FullName -Recurse -File | Measure-Object Length -Sum).Sum
+        } else {
+            $s = $_.Length
+        }
+        Write-Host ("  {0,-20} {1,12:N0}" -f $_.Name, $s)
+    }
+
     Write-Host '可可配置已合并到 output\data，自检通过'
 }
 finally {
