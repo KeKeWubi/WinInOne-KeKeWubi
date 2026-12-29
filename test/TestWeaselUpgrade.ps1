@@ -19,7 +19,9 @@ function Invoke-Setup([string]$Path, [string]$Arguments) {
   # Start-Process in Windows PowerShell appends a space to the argument string.
   $process = [Diagnostics.Process]::Start($Path, $Arguments)
   # Wait only for setup; the server it starts is expected to keep running.
-  if (-not $process.WaitForExit(90000)) {
+  # 300s: the third silent install in this test occasionally stalls on a loaded
+  # runner (Defender scanning the 16 MB installer); 90s was too tight.
+  if (-not $process.WaitForExit(300000)) {
     $process.Kill()
     throw 'Setup timed out.'
   }
