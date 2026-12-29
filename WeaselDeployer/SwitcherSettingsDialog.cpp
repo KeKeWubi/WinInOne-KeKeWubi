@@ -14,8 +14,8 @@ SwitcherSettingsDialog::SwitcherSettingsDialog(RimeSwitcherSettings* settings)
 
 SwitcherSettingsDialog::~SwitcherSettingsDialog() {}
 
-// 只认可可自己的方案。用户目录里若残留了上游方案（注音 / 倉頡五代 / 地球拼音 …，
-// 由 plum 的 rime-install 装进来的），一律不在这里列出来。
+// 只列 keke_ 开头的方案。
+// 用户目录里上游方案的残留（plum 装的）不显示。
 static bool keke_schema_id(const char* id) {
   return id && !strncmp(id, "keke_", 5);
 }
