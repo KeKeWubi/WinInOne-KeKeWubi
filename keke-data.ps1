@@ -3,7 +3,7 @@
   与可可五笔配置合成到 output\data，供 makensis 打进安装包。
 
   用法：
-    build.bat data          # 先由上游脚本拉好 prelude 与 opencc
+    build.bat data          # 先由上游脚本拉好 prelude（opencc 词表本脚本会删掉）
     .\keke-data.ps1         # 再叠加可可配置（默认按 keke-data.lock 里锁定的 commit）
     .\keke-data.ps1 -Ref <sha|branch>   # 临时试另一个版本
 #>
@@ -60,6 +60,9 @@ try {
     foreach ($f in 'essay.txt', 'pinyin.yaml', 'zhuyin.yaml') {
         Remove-Item (Join-Path $data $f) -Force -ErrorAction SilentlyContinue
     }
+    # opencc 是上游给「簡繁轉換」用的词表。librime 里只有 gear/simplifier.cc 会读它，
+    # 可可的四个方案都没有 simplifier 过滤器，这份数据用不上，连目录一起删。
+    Remove-Item (Join-Path $data 'opencc') -Recurse -Force -ErrorAction SilentlyContinue
 
     # 2) 铺可可配置：整树照搬（黑名单式）。仓库以后新增任何文件或目录都会自动进包，
     #    不再需要在这里逐个列目录名。
@@ -169,10 +172,11 @@ try {
                    'README.md', 'LICENSE', '.gitattributes') {
         if (Test-Path (Join-Path $data $f)) { $junk += $f }
     }
+    if (Test-Path (Join-Path $data 'opencc')) { $junk += 'opencc' }
     if ($junk.Count -gt 0) {
         throw ("data 里仍有对可可无用的文件: " + ($junk -join ', '))
     }
-    Write-Host '已清掉 essay.txt / pinyin.yaml / zhuyin.yaml；README/LICENSE/.gitattributes 未随包'
+    Write-Host '已清掉 essay.txt / pinyin.yaml / zhuyin.yaml / opencc；README/LICENSE/.gitattributes 未随包'
 
     # tools 里只留用户会双击的脚本：配置更新 + 部署自检，别的构建脚本不进安装包
     $wantTools = @('check_build.bat', 'check_build.py', 'keke_wubi_update_Windows.bat')
