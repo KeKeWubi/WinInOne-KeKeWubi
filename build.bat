@@ -170,7 +170,9 @@ if %build_rime% == 1 (
 
 rem -------------------------------------------------------------------------
 if %build_weasel% == 1 (
-  if not exist output\data\essay.txt (
+  rem 哨兵文件不能用 essay.txt：可可的打包脚本会故意删掉它，那样每次
+  rem installer 构建都会把上游一整批方案重新拉一遍，安装包里又脏了。
+  if not exist output\data\default.yaml (
     set build_data=1
   )
   if not exist output\data\opencc\TSCharacters.ocd* (
@@ -294,6 +296,12 @@ rem ---------------------------------------------------------------------------
   set WSLENV=plum_dir:rime_dir
   bash plum/rime-install %WEASEL_BUNDLED_RECIPES%
   if errorlevel 1 goto error
+  rem rime-install 会灌进一整批可可不需要的上游方案。任何一次重新拉取之后
+  rem 都立刻用可可脚本叠配置并清场，避免安装包带着上游方案发出去。
+  if exist "%WEASEL_ROOT%\keke-data.ps1" (
+    powershell -NoProfile -ExecutionPolicy Bypass -File "%WEASEL_ROOT%\keke-data.ps1"
+    if errorlevel 1 goto error
+  )
   exit /b
 
 rem ---------------------------------------------------------------------------

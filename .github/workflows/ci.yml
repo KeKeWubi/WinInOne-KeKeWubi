@@ -175,6 +175,24 @@ jobs:
             .\xbuild.bat arm64 installer
           }
 
+      - name: Assert data dir has no upstream schemes
+        if: matrix.variant == 'msbuild'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # 打包前 data 必须是干净的：只留 keke_ 方案与词典，外加 prelude 的几个基础 yaml
+          $bad = @(Get-ChildItem .\output\data -Recurse -File |
+                   Where-Object { $_.Name -match '\.(schema|dict)\.yaml$' } |
+                   Where-Object { $_.Name -notlike 'keke_*' })
+          if ($bad.Count -gt 0) {
+            $bad.FullName | ForEach-Object { Write-Host "不该出现: $_" }
+            throw 'output\data 里混进了上游方案，安装包会跟着脏'
+          }
+          foreach ($f in 'essay.txt', 'pinyin.yaml', 'zhuyin.yaml', 'README.md', 'LICENSE') {
+            if (Test-Path (Join-Path '.\output\data' $f)) { throw "output\data 仍有多余文件: $f" }
+          }
+          Write-Host 'output\data 干净'
+
       - name: Test language profile helper
         if: matrix.variant == 'msbuild'
         shell: powershell
