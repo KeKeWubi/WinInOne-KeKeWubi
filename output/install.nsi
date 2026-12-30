@@ -372,8 +372,10 @@ program_files:
   FileClose $0
   ; 只清 build 里的配置副本，让部署重新合并；已编译的词典表留着，不触发重新编译
   Delete "$R4\build\*.yaml"
-  ; opencc 数据不再随包（可可没有 simplifier 过滤器，用不到），升级时由上面的
-  ; Delete "$R1\data\opencc\*.*" + RMDir 清掉旧安装里的残留
+  ; opencc data files
+  SetOutPath $INSTDIR\data\opencc
+  File "data\opencc\*.json"
+  File "data\opencc\*.ocd*"
 
   SetOutPath $INSTDIR
 

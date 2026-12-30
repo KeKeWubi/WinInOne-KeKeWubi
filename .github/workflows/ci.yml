@@ -191,9 +191,6 @@ jobs:
           foreach ($f in 'essay.txt', 'pinyin.yaml', 'zhuyin.yaml', 'README.md', 'LICENSE') {
             if (Test-Path (Join-Path '.\output\data' $f)) { throw "output\data 仍有多余文件: $f" }
           }
-          if (Test-Path (Join-Path '.\output\data' 'opencc')) {
-            throw 'output\data 里还有 opencc 词表（可可用不到，不该随包）'
-          }
           Write-Host 'output\data 干净'
 
       - name: Test language profile helper

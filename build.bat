@@ -175,8 +175,9 @@ if %build_weasel% == 1 (
   if not exist output\data\default.yaml (
     set build_data=1
   )
-  rem 不要再用 output\data\opencc 当哨兵：可可的打包脚本会把这个目录整个删掉，
-  rem 那样每次 installer 构建都会重新复制一份进来，又被打进安装包。
+  if not exist output\data\opencc\TSCharacters.ocd* (
+    set build_opencc=1
+  )
 )
 if %build_data% == 1 call :build_data
 if %build_opencc% == 1 call :build_opencc_data
