@@ -360,7 +360,18 @@ program_files:
   Delete "$R4\essay.txt"
   Delete "$R4\pinyin.yaml"
   Delete "$R4\zhuyin.yaml"
-  Delete "$R4\default.custom.yaml"
+  ; 勾选状态来自 schema_list，而空白的 default.custom.yaml 会把补丁整份盖掉，
+  ; 所以这里直接写一份：三个五笔方案默认勾选。
+  FileOpen $0 "$R4\default.custom.yaml" w
+  FileWrite $0 "# 可可五笔：三个五笔方案默认勾选（安装时写入）$\r$\n"
+  FileWrite $0 "patch:$\r$\n"
+  FileWrite $0 "  schema_list:$\r$\n"
+  FileWrite $0 "    - schema: keke_wubi_86$\r$\n"
+  FileWrite $0 "    - schema: keke_wubi_98$\r$\n"
+  FileWrite $0 "    - schema: keke_wubi_nc$\r$\n"
+  FileClose $0
+  ; 只清 build 里的配置副本，让部署重新合并；已编译的词典表留着，不触发重新编译
+  Delete "$R4\build\*.yaml"
   ; opencc data files
   SetOutPath $INSTDIR\data\opencc
   File "data\opencc\*.json"
